@@ -7,10 +7,19 @@ import ru.smak.fractal05_405_2026.domain.Plane
 import io.github.vinceglb.filekit.readString
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.name
+import io.github.vinceglb.filekit.write
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import ru.smak.fractal05_405_2026.domain.FractalRenderer
+import java.awt.Color
+import java.awt.Font
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
+import javax.imageio.ImageIO
 
 object FractalFileManager {
-
-    //TODO: сохранение в png и jpg
 
     suspend fun save(plane: Plane): Boolean {
         return try {
@@ -44,4 +53,45 @@ object FractalFileManager {
             null
         }
     }
+
+    fun saveAsImage(plane: Plane, renderer: FractalRenderer) {
+        if (plane.width <= 0 || plane.height <= 0) return
+
+        CoroutineScope(Dispatchers.IO).launch {
+            // Открываем файловый менеджер (на windows - проводник, для linux - проверить)
+            val file = FileKit.openFileSaver(
+                suggestedName = "fractal",
+                defaultExtension = "png",
+                allowedExtensions = setOf("png", "jpg", "jpeg")
+            ) ?: return@launch
+
+            // Определяем формат по концовке имени файла
+            val fileName = file.name.lowercase()
+            val format = if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")) "jpg" else "png"
+
+            // Создаем изображение фрактала
+            val pixels = renderer.render(plane)
+            val image = BufferedImage(plane.width, plane.height, BufferedImage.TYPE_INT_RGB)
+            image.setRGB(0, 0, plane.width, plane.height, pixels, 0, plane.width)
+
+
+            // Слева снизу (на изображении) показаны координаты видимой области (на чёрном прямоугольнике)
+            val g = image.createGraphics()
+            val text = "Re: [${plane.xMin}; ${plane.xMax}], Im: [${plane.yMin}; ${plane.yMax}]"
+
+            g.color = Color.BLACK
+            g.fillRect(10, image.height - 30, 420, 22)
+
+            g.color = Color.WHITE
+            g.font = Font("Arial", Font.PLAIN, 12)
+            g.drawString(text, 15, image.height - 15)
+            g.dispose()
+
+
+            val byteStream = ByteArrayOutputStream()
+            ImageIO.write(image, format, byteStream)
+            file.write(byteStream.toByteArray())
+        }
+    }
+
 }

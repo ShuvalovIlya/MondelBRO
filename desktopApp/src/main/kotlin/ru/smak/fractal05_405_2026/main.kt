@@ -11,6 +11,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ru.smak.fractal05_405_2026.application.FractalFileManager
 import ru.smak.fractal05_405_2026.domain.AlgebraicFractal
 import ru.smak.fractal05_405_2026.domain.ColorScheme
 import ru.smak.fractal05_405_2026.domain.ColorSchemes
@@ -18,7 +19,6 @@ import ru.smak.fractal05_405_2026.domain.FractalRenderer
 import ru.smak.fractal05_405_2026.domain.Julia
 import ru.smak.fractal05_405_2026.domain.Keyframe
 import ru.smak.fractal05_405_2026.domain.Mandelbrot
-import ru.smak.fractal05_405_2026.saver.ImageSaver
 import ru.smak.fractal05_405_2026.task10.FractalTour
 import ru.smak.fractal05_405_2026.ui.App
 import ru.smak.fractal05_405_2026.ui.KeyframePanel
@@ -142,7 +142,7 @@ fun main() = application {
                 Item("Сохранить", onClick = viewModel::saveToFile)
                 Item("Открыть", onClick = viewModel::loadFromFile)
                 Item("Создать изображение", onClick = {
-                    ImageSaver.saveFractal(viewModel.plane, renderer)
+                    FractalFileManager.saveAsImage(viewModel.plane, renderer)
                 })
             }
             Menu("Справка") {
